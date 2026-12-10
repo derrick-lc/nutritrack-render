@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NutriTrack — Your Daily Nourishment</title><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script><script src="/static/wellness.js" defer></script></head>
+<body>
+<section id="phone-preview" hidden aria-label="Phone Preview">
+  <header><h1>Phone Preview</h1><a class="text-link" id="desktop-view" href="/">Desktop View ↗</a></header>
+  <iframe id="phone-frame" title="NutriTrack mobile view" allow="camera"></iframe>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+<section id="auth" class="auth-shell">
+ <div class="auth-story"><a class="brand" href="/">◒ <span>NutriTrack</span></a><div><h1>A Clearer Picture of What You Eat.</h1><p>Log meals, compare your intake with your goals, and see how your nutrition changes over time.</p></div><img class="auth-art" src="/static/market-bowl.png" alt=""></div>
+ <div class="auth-panel"><form id="auth-form"><h2 id="auth-title">Welcome Back.</h2><p id="auth-copy" class="muted">Sign in to pick up where you left off.</p><label id="name-field" hidden>Your Name<input id="auth-name" autocomplete="name" maxlength="80"></label><label>Email Address<input id="auth-email" type="email" required autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="auth-password" type="password" required minlength="8" maxlength="256" autocomplete="current-password" placeholder="At least 8 characters"></label><p id="auth-error" class="error" role="alert"></p><button class="primary wide" type="submit" id="auth-submit">Sign In <span>↗</span></button><p class="switch-copy"><span id="switch-text">New here?</span> <button id="auth-switch" type="button" class="text-button">Create an Account</button></p><button type="button" id="continue-guest" class="secondary wide">Continue as Guest</button><button type="button" id="explore-demo" class="secondary wide">Explore Demo</button><p class="privacy-note">Guest access lasts up to 7 days in this browser.</p></form></div>
+</section>
+<div id="app" hidden>
+ <aside class="sidebar"><a href="#dashboard" class="brand">◒ <span>NutriTrack</span></a><nav aria-label="Main Navigation"><a href="#dashboard" data-page="dashboard" aria-label="Dashboard"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></a><a href="#diary" data-page="diary" aria-label="Food Diary"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Food Diary</span></a><a href="#analytics" data-page="analytics" aria-label="Trends"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 4 2 5-6"/></svg><span>Trends</span></a></nav><button class="nav-add add-food" type="button" aria-label="Add Food">＋ <span>Add Food</span></button><button class="account" id="desktop-account" type="button" popovertarget="account-menu" aria-label="Account Menu"><span id="avatar" aria-hidden="true">N</span><strong id="user-name"></strong><svg class="nav-icon account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg></button></aside>
+ <main><header class="topbar"><a class="mobile-brand" href="#dashboard">NutriTrack</a><span id="breadcrumb">Your Daily Overview</span><div class="mobile-account">
+  <button type="button" id="mobile-avatar" class="profile-avatar" popovertarget="account-menu" aria-label="Account Menu">N</button>
+ </div><a class="text-link phone-preview-link" href="?mobile=1#dashboard">Phone Preview ↗</a></header>
+ <nav id="account-menu" popover aria-label="Account Options">
+   <a href="#plan" data-account-page="plan">My Plan</a><a href="#settings" data-account-page="settings">Goals &amp; Settings</a><button id="account-logout" type="button" class="text-button">Sign Out</button>
+ </nav>
+ <section id="page-dashboard" class="page"><div class="page-heading dashboard-heading"><div><h1 id="greeting">Your Day, Nourished</h1></div><img class="dashboard-art" src="/static/market-bowl.png" alt=""></div><section class="week-calendar" aria-label="Choose a day this week">
+  <div class="week-calendar-toolbar">
+    <h2 id="week-month"></h2>
+    <div class="week-calendar-actions">
+      <button id="today" class="text-button" type="button" hidden>Today</button>
+      <button id="prev-day" class="icon-button" type="button" aria-label="Previous Week">‹</button>
+      <input type="date" id="dashboard-date" aria-label="Open Calendar">
+      <button id="next-day" class="icon-button" type="button" aria-label="Next Week">›</button>
+    </div>
+  </div>
+  <div id="week-calendar-days" class="week-calendar-days"></div>
+ </section><section class="panel" id="onboard-profile" hidden><div class="panel-heading"><div><h2>Set Up Your Health Profile</h2><p class="muted">Optional. Add your measurements to preview personalized nutrition estimates.</p></div><a href="#settings" class="text-link">Set Up Profile</a><button id="dismiss-onboard" class="text-button">Skip</button></div></section><section class="panel daily-nutrition" aria-label="Daily Nutrition">
+   <div id="nutrition-cards" class="nutrition-grid"></div>
+   <section class="balance-panel"><h2>Macro Goals</h2>
+     <div class="macro-progress"><div class="goal-rings"><svg id="macro-rings" viewBox="0 0 120 120" aria-hidden="true"></svg><span id="macro-closed"><b id="macro-count"></b></span></div><ul id="macro-legend" class="goal-legend"></ul></div>
+     <p id="macro-no-goals" class="footnote" hidden>Compared with Your Current Targets</p>
+   </section>
+ </section>
+ <section class="meal-section"><div class="panel-heading"><h2>Meals</h2></div><div class="panel" id="dashboard-meals"></div></section>
+ <details class="dashboard-more">
+   <summary>More for This Day</summary>
+   <div class="dashboard-more-grid">
+ <section class="panel week-card" aria-labelledby="week-heading">
+   <div class="week-heading"><div><h2 id="week-heading">7-Day Intake</h2><p id="recent-trend" class="muted">Loading Intake…</p></div><a href="#analytics" class="text-link">View Trends</a></div>
+   <div id="week-bars" class="week-bars" aria-label="Choose a date from the last seven days"></div>
+ </section>
+
+     <section class="panel weight-card" id="wellness-overview"><div class="panel-heading"><h2>7-Day Weight</h2><a href="#progress" class="text-link">View Measurements</a></div>
+       <div class="weight-headline"><div id="dashboard-weight-reading" aria-live="polite" hidden></div><div id="dashboard-weight" hidden></div><span id="dashboard-weight-change" class="weight-change" hidden></span></div>
+       <div id="dashboard-weight-plot"></div>
+     </section>
+
+     <section class="panel dashboard-suggestions" aria-labelledby="suggestions-heading">
+       <h2 id="suggestions-heading">Meal Suggestions</h2>
+       <div class="suggestion-controls">
+       <fieldset id="suggestion-meal" class="segmented-control meal-segments" aria-label="Meal for Suggestions">
+         <label><input type="radio" name="suggestion-meal" value="Breakfast"><span>Breakfast</span></label>
+         <label><input type="radio" name="suggestion-meal" value="Lunch" checked><span>Lunch</span></label>
+         <label><input type="radio" name="suggestion-meal" value="Dinner"><span>Dinner</span></label>
+         <label><input type="radio" name="suggestion-meal" value="Snacks"><span>Snacks</span></label>
+       </fieldset>
+       <button id="load-suggestions" class="secondary" type="button">Find Ideas</button>
+       </div>
+       <div id="meal-suggestions"></div>
+       <p class="footnote">Check ingredients and cross-contact before choosing a suggested food.</p>
+     </section>
+   </div>
+ </details>
+ </section>
+ <section id="page-diary" class="page" hidden><div class="page-heading"><div><h1>Food Diary</h1></div></div><div class="diary-date-bar" role="group" aria-label="Diary date">
+   <button id="diary-prev" class="diary-day-step" type="button" aria-label="Previous Day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg></button>
+   <input id="diary-date" type="date" aria-label="Choose Diary Date" required>
+   <button id="diary-next" class="diary-day-step" type="button" aria-label="Next Day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 7 5 5-5 5"/></svg></button>
+ </div><p id="diary-total" class="muted" aria-live="polite"></p><div id="diary-meals" class="diary-grid"></div></section>
+ <section id="page-analytics" class="page" hidden><nav class="trends-switch" aria-label="Trend Category"><a href="#analytics" data-trends-page="analytics">Nutrition</a><a href="#progress" data-trends-page="progress">Weight</a></nav><div class="page-heading"><h1>Nutrition Trends</h1></div>
+ <fieldset id="period" class="segmented-control" aria-label="Analytics Date Range">
+   <label><input type="radio" name="analytics-period" value="7" checked><span>7 Days</span></label>
+   <label><input type="radio" name="analytics-period" value="30"><span>30 Days</span></label>
+   <label><input type="radio" name="analytics-period" value="60"><span>60 Days</span></label>
+   <label><input type="radio" name="analytics-period" value="all"><span>All Time</span></label>
+   <label><input type="radio" name="analytics-period" value="custom"><span>Custom</span></label>
+ </fieldset><div id="custom-range" class="custom-range" hidden><label>From<input id="range-start" type="date"></label><label>Through<input id="range-end" type="date"></label><button id="apply-range" class="secondary">Apply Range</button></div><div id="analytics-summary" class="trend-summary"></div><section class="panel"><div class="panel-heading"><div><h2 id="chart-title">Daily Calories</h2><p id="analytics-caption" class="muted"></p></div><select id="chart-metric" aria-label="Chart Nutrient"><option value="calories">Calories (kcal)</option><option value="protein">Protein (g)</option><option value="carbs">Carbs (g)</option><option value="fat">Fat (g)</option></select></div><p id="chart-reading" class="chart-reading" aria-live="polite">Tap a bar to see a day’s total.</p><div id="chart" class="chart"></div><p class="footnote">Blank dates have no food logged. Averages include logged days only. Dashed lines show the target saved for each date. The dark orange line shows the 7-day calorie average for logged days. Partially recorded days may understate intake.</p></section><div class="analytics-extras">
+  <section class="panel"><h2>Macro Mix</h2><div id="analytics-macros"></div><p class="footnote">Share of Energy Estimated from Protein, Carbs, and Fat</p></section>
+  <section class="panel"><h2>Compared with Last Period</h2><p id="comparison-caption" class="footnote"></p><div id="analytics-progress"></div></section>
+ </div>
+ <details class="panel data-panel analytics-disclosure"><summary>Daily Numbers</summary><div class="table-scroll">
+  <table class="daily-numbers"><thead><tr>
+   <th scope="col">Date</th>
+   <th scope="col" class="trend-calories">Calories <small>(kcal)</small></th>
+   <th scope="col" class="trend-protein">Protein <small>(g)</small></th>
+   <th scope="col" class="trend-carbs">Carbs <small>(g)</small></th>
+   <th scope="col" class="trend-fat">Fat <small>(g)</small></th>
+  </tr></thead><tbody id="analytics-table"></tbody></table>
+ </div></details>
+ </section>
+ <section id="page-plan" class="page" hidden>
+  <div class="page-heading"><div><h1>My Plan</h1><p class="muted">Review nutrition estimates and organize meals before you log them.</p></div></div>
+  <section class="panel"><h2>Daily Nutrition Targets</h2><p id="plan-metrics" class="muted"></p>
+    <div class="well-actions"><button id="preview-plan" class="primary">Preview a Plan</button><a class="text-link" href="#settings">Edit Profile or Customize Targets</a></div>
+    <label class="check-line"><input id="use-latest" type="checkbox"> Use My Latest Logged Weight for This Review</label>
+    <p id="plan-error" role="alert" class="error"></p><div id="plan-preview"></div>
+    <h3>Target History</h3><div id="plan-history"></div>
+  </section>
+  <section class="panel meal-planner"><h2>Meal Planner</h2>
+    <p class="muted">Mark a planned food as eaten to log it.</p>
+    <div class="planner-controls">
+      <label>Planned Date<input id="planned-date" type="date"></label>
+      <div class="planner-actions"><button id="generate-meals" class="primary" type="button">Suggest Meals</button><button id="add-planned" class="secondary" type="button">Add Food</button></div>
+    </div>
+    <p class="footnote">Check ingredients and cross-contact before choosing suggested foods.</p>
+    <p id="planner-status" class="muted" aria-live="polite"></p><div id="plan-suggestions"></div><div id="planned-foods"></div>
+  </section>
+  <details id="plan-comparison" class="panel analytics-disclosure"><summary>Plan vs. Logged Intake</summary><div id="plan-comparison-data"></div></details>
+</section>
+<section id="page-progress" class="page" hidden>
+<nav class="trends-switch" aria-label="Trend Category"><a href="#analytics" data-trends-page="analytics">Nutrition</a><a href="#progress" data-trends-page="progress">Weight</a></nav>
+  <div class="page-heading"><div><h1>Weight &amp; Progress</h1><p class="muted">Weight and Body Measurements over Time</p></div></div>
+  <div id="weight-summary" class="weight-overview"></div>
+  <fieldset id="weight-range" class="segmented-control" aria-label="Weight Date Range">
+    <label><input type="radio" name="weight-period" value="7"><span>7 Days</span></label>
+    <label><input type="radio" name="weight-period" value="30" checked><span>30 Days</span></label>
+    <label><input type="radio" name="weight-period" value="90"><span>90 Days</span></label>
+    <label><input type="radio" name="weight-period" value="all"><span>All Time</span></label>
+  </fieldset>
+  <section class="panel">
+    <label class="weight-metric-control">Measurement<select id="weight-metric"><option value="weight_kg">Weight</option><option value="body_fat">Body Fat</option><option value="waist_cm">Waist</option></select></label>
+    <p id="weight-reading" class="chart-reading" aria-live="polite" hidden></p><div id="weight-plot"></div><p class="footnote">Short-term changes can reflect hydration.</p>
+  </section>
+  <form class="panel" id="measurement-form" aria-labelledby="measurement-heading">
+    <h2 id="measurement-heading">Record a Measurement</h2>
+    <div class="measurement-fields">
+      <label>Date<input name="date" type="date" required></label>
+      <label id="weight-label"><span>Weight</span><input name="weight" type="number" inputmode="decimal" step="any" required></label>
+    </div>
+    <details id="measurement-details" class="measurement-details">
+      <summary><span>Body Fat, Waist &amp; Notes</span><small>Optional</small></summary>
+      <div class="measurement-fields">
+        <label>Body Fat (%)<input name="body_fat" type="number" inputmode="decimal" step="any"></label>
+        <label id="waist-label"><span>Waist</span><input name="waist" type="number" inputmode="decimal" step="any"></label>
+        <label class="measurement-notes">Notes<input name="notes" maxlength="500"></label>
+      </div>
+    </details>
+    <div class="measurement-actions">
+      <button id="save-measurement" class="primary" type="submit">Save Measurement</button>
+      <button id="cancel-measurement" class="text-button" type="button" hidden>Cancel Edit</button>
+    </div>
+  </form>
+  <details class="panel history-disclosure"><summary><span>Measurement History</span><span id="weight-history-count" class="history-count"></span></summary><div id="weight-history"></div></details>
+</section>
+<section id="page-settings" class="page" hidden><div class="page-heading"><div><h1>Goals &amp; Settings</h1><p class="muted">Set targets that work for your everyday life.</p></div></div><section class="panel profile-photo-panel"><span class="profile-avatar" id="settings-avatar" aria-hidden="true"></span><div><strong>Profile Photo</strong><div class="profile-photo-actions"><button id="choose-avatar" type="button" class="text-button">Change Photo</button><button id="delete-avatar" type="button" class="text-button" hidden>Remove</button></div></div><input id="avatar-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden></section><section class="panel unit-preferences">
+  <label for="unit-preference">Measurement Units</label>
+  <select id="unit-preference"><option value="us">US Customary (oz, lb, ft/in)</option><option value="metric">Metric (g, kg, cm)</option></select>
+  <p class="footnote">Applies to food portions, weight and body measurements. Nutrition labels use grams.</p>
+ </section><div class="settings-grid"><form id="profile-form" class="panel">
+  <h2>Health Profile</h2><p class="muted">Optional Details for Your Nutrition Plan</p>
+  <div class="form-grid">
+    <input name="units" type="hidden" value="us">
+    <label>Age<input name="age" type="number" min="13" max="120" required></label>
+    <label>BMR Equation<select name="sex" required><option value="">Select</option><option value="female">Female Equation</option><option value="male">Male Equation</option></select></label>
+    <label>Activity<select name="activity"><option value="sedentary">Sedentary</option><option value="light">Lightly Active</option><option value="moderate">Moderately Active</option><option value="very">Very Active</option><option value="extra">Extra Active</option></select></label>
+    <label data-metric>Height (cm)<input name="height_cm" type="number" step="any"></label>
+    <label data-us>Height (feet)<input name="feet" type="number" min="2" max="8"></label>
+    <label data-us>Height (inches)<input name="inches" type="number" min="0" max="11.999" step="any"></label>
+    <label><span id="profile-weight-label">Current Weight</span><input name="weight" type="number" step="any" required></label>
+    <label><span id="profile-target-label">Target Weight</span><input name="target" type="number" step="any" required></label>
+    <label>Fitness Goal<select name="goal"><option value="maintenance">Maintain Weight</option><option value="loss">Lose Weight</option><option value="gain">Gain Weight</option><option value="muscle">Build Muscle</option></select></label>
+    <label>Target Date (Optional)<input name="target_date" type="date"></label>
+    <label>Body Fat % (Optional)<input name="body_fat" type="number" step="any"></label>
+    <label><span id="profile-waist-label">Waist (Optional)</span><input name="waist" type="number" step="any"></label>
+    <label>Dietary Preference<select name="dietary"><option value="">No Preference</option><option>Vegetarian</option><option>Vegan</option></select></label>
+    <label class="full">Allergies or Restrictions (Optional)<input name="restrictions" maxlength="300"></label>
+  </div>
+  <label class="check-line"><input name="eligible" type="checkbox"> I’m at least 18 and am not pregnant, breastfeeding, managing an eating disorder, or following individualized medical nutrition advice.</label>
+  <div class="well-actions"><button class="primary" type="submit">Save Profile</button><button id="delete-profile" type="button" class="text-button" hidden>Delete Profile</button></div>
+</form>
+<form id="goals-form" class="panel"><h2>Daily Nutrition Goals</h2><p class="muted">Used on Your Daily Dashboard</p><div class="form-grid" id="goals-inputs"></div><button class="primary" type="submit">Save Goals ↗</button></form><section class="panel"><details><summary>About Estimates and Privacy</summary><p>Nutrition varies with ingredients, preparation, and serving size. Check estimates before saving your meal.</p><p>Photo uploads are a visual diary. Food identification and portion sizes are entered by you.</p><p>Use package labels for packaged foods and consult a qualified professional for individual dietary advice.</p><hr><p id="account-email" class="muted"></p></details></section></div></section>
+ </main>
+</div>
+<dialog id="delete-entry-dialog" aria-labelledby="delete-entry-title" aria-describedby="delete-entry-copy">
+  <form method="dialog">
+    <h2 id="delete-entry-title">Delete Food?</h2>
+    <p id="delete-entry-copy">Remove <strong id="delete-entry-name"></strong> from your diary?</p>
+    <div class="delete-entry-actions">
+      <button class="secondary" value="cancel" autofocus>Cancel</button>
+      <button class="primary" value="delete">Delete Food</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="log-chooser" aria-labelledby="log-chooser-title">
+  <div class="modal-heading"><h2 id="log-chooser-title">Log a Meal</h2><button type="button" id="close-log-chooser" class="icon-button" aria-label="Close">×</button></div>
+  <div class="log-options">
+    <button type="button" id="choose-camera"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3"/></svg> Take Photo</button>
+    <button type="button" id="choose-library"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15" cy="8" r="1"/></svg> Choose Photo</button>
+    <button type="button" id="choose-manual"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/></svg> Manual Entry</button>
+  </div>
+  <div id="meal-camera" hidden>
+    <div class="camera-preview" id="camera-preview" hidden>
+      <video id="camera-video" muted playsinline hidden aria-label="Live Camera Preview"></video>
+      <img id="camera-shot" alt="Captured Meal Photo" hidden>
+    </div>
+    <p id="camera-status" class="muted" role="status" hidden></p>
+    <div class="camera-actions" id="camera-live-actions">
+      <button type="button" id="camera-back" class="secondary">Back</button>
+      <button type="button" id="camera-capture" class="primary" disabled>Capture Photo</button>
+      <button type="button" id="camera-fallback" class="primary" hidden>Open Camera or Files</button>
+    </div>
+    <div class="camera-actions" id="camera-review-actions" hidden>
+      <button type="button" id="camera-retake" class="secondary">Retake</button>
+      <button type="button" id="camera-use" class="primary">Use Photo</button>
+    </div>
+  </div>
+  <input id="chooser-camera" type="file" accept="image/*" capture="environment" hidden>
+  <input id="chooser-library" type="file" accept="image/*" hidden>
+  <p id="chooser-error" class="error" role="alert" hidden></p>
+</dialog>
+<dialog id="entry-dialog" aria-labelledby="entry-title">
+  <form id="entry-form">
+    <header class="modal-heading"><h2 id="entry-title">Log a Meal</h2><button type="button" id="close-dialog" class="icon-button" aria-label="Close">×</button></header>
+    <div class="entry-scroll"><div id="photo-wrap" hidden><img id="photo-preview" alt="Meal Photo Preview"><button id="remove-photo" type="button" class="text-button">Remove Photo</button>
+      <details id="photo-recognition">
+        <summary>Identify Food</summary>
+        <label>OpenAI API Key<input id="vision-key" type="password" autocomplete="off" spellcheck="false"></label>
+        <p class="footnote">Identify sends this photo to OpenAI and uses your API project’s quota.</p>
+        <button id="identify-food" type="button" class="secondary">Identify</button>
+        <p id="vision-status" class="footnote" role="status"></p>
+        <div id="vision-results"></div>
+      </details></div>
+      <div class="entry-lookup" role="search" aria-label="Food Search">
+        <label for="food-query">Find a Food</label>
+        <div class="search-row">
+          <input id="food-query" placeholder="½ cup cooked rice, 6 oz chicken, 8 fl oz milk…">
+          <button type="button" id="search-button" class="secondary">Search</button>
+        </div>
+        <small id="search-info" class="muted" role="status">Search by food name or portion.</small>
+        <div id="search-results"></div>
+      </div>
+      <div class="form-grid"><label class="full">Food Name<input id="entry-name" required maxlength="200" placeholder="What did you eat?"></label><label>Date<input id="entry-date" required type="date"></label><label>Meal<select id="entry-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select></label><label class="full"><span id="entry-portion-label">Portion</span><input id="entry-quantity" type="number" inputmode="decimal" min="0.001" step="any" max="100000" required value="100"><small id="portion-energy"></small></label><label hidden>Unit<select id="entry-unit"><optgroup label="US Weight"><option value="oz">Ounces (oz)</option><option value="lb">Pounds (lb)</option></optgroup><optgroup label="US Volume"><option value="tsp">Teaspoons (tsp)</option><option value="tbsp">Tablespoons (tbsp)</option><option value="fl oz">Fluid Ounces (fl oz)</option><option value="cup">Cups</option><option value="pt">Pints (pt)</option><option value="qt">Quarts (qt)</option><option value="gal">Gallons (gal)</option></optgroup><optgroup label="Metric"><option value="g" selected>Grams (g)</option><option value="kg">Kilograms (kg)</option><option value="ml">Milliliters (mL)</option></optgroup><optgroup label="Other"><option value="serving">Servings</option><option value="piece">Pieces</option></optgroup></select></label><label id="conversion-field" class="full" hidden>Grams per Selected Unit<input id="entry-factor" type="number" min="0.001" max="10000" step="any" placeholder="Check the package or weigh the food"></label><input id="entry-grams" type="hidden" value="100"></div><p id="conversion-note" class="footnote" aria-live="polite"></p><p id="nutrition-mode" class="footnote">Enter nutrients for the entire portion below.</p><div id="entry-nutrients" class="form-grid"></div><div id="entry-total" class="portion-total"></div><p id="duplicate-warning" class="footnote" hidden></p>
+    </div>
+    <footer class="modal-actions"><p id="entry-error" class="error" role="alert"></p><button id="save-entry" type="submit" class="primary">Save Meal ↗</button></footer>
+  </form>
+</dialog>
+</body></html>
